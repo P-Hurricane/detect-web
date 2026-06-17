@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Presets — Dino Antidetect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f8fafc; --bg-card: #ffffff; --bg-card-hover: #f1f5f9; --accent: #20D0F0; --accent-hover: #40D8F8; --accent-glow: rgba(32,208,240,0.12); --text: #1e293b; --text-dim: #64748b; --text-muted: #94a3b8; --border: #e2e8f0; --radius: 12px; --radius-sm: 8px; }
+[data-theme="dark"] { --bg: #08080F; --bg-card: #12121A; --bg-card-hover: #181825; --accent: #20D0F0; --accent-hover: #40D8F8; --accent-glow: rgba(32,208,240,0.15); --text: #E8E8ED; --text-dim: #8888A0; --text-muted: #555570; --border: #1E1E2E; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+.header{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 92%,transparent)}
+[data-theme="dark"] .header{background:rgba(8,8,15,.88)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1100px;margin:0 auto;padding:0 24px}
+.logo-img{height:50px;width:auto}
+[data-theme="dark"] .logo-light{display:none}
+[data-theme="light"] .logo-dark{display:none}
+.theme-toggle{background:none;border:1px solid var(--border);color:var(--text);font-size:1.1rem;cursor:pointer;padding:6px 10px;border-radius:var(--radius-sm)}
+.page{padding:60px 0}
+h1{font-size:2.5rem;font-weight:800;margin-bottom:8px;letter-spacing:-.02em}
+.subtitle{font-size:1.1rem;color:var(--text-dim);margin-bottom:40px}
+.type-section{margin-bottom:48px}
+.type-header{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.type-badge{background:var(--accent);color:#fff;padding:6px 16px;border-radius:20px;font-size:.85rem;font-weight:700}
+.type-header h2{font-size:1.4rem;font-weight:700}
+.type-price{font-size:.9rem;color:var(--text-dim)}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.preset-tag{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:.85rem;transition:all .2s;display:flex;align-items:center;gap:8px}
+.preset-tag:hover{border-color:var(--accent);background:var(--accent-glow)}
+.preset-tag.new{border-color:var(--accent);background:var(--accent-glow)}
+.preset-icon{width:20px;height:20px;border-radius:3px;flex-shrink:0;object-fit:contain}
+.back-link{font-size:.85rem;color:var(--text-dim)}
+.back-link:hover{color:var(--text)}
+.footer{padding:40px 0;text-align:center;border-top:1px solid var(--border);color:var(--text-muted);font-size:.8rem}
+.inherited{grid-column:1/-1;font-size:.75rem;color:var(--text-muted);padding:8px 0}
+@media(max-width:768px){h1{font-size:1.8rem}.preset-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo"><img src="/assets/dino-logo.png" alt="Dino Antidetect" class="logo-img logo-light"><img src="/assets/dino-logo-dark.png" alt="Dino Antidetect" class="logo-img logo-dark"></a>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+</header>
+
+<div class="page container">
+  <a href="/" class="back-link">← Back to Home</a>
+  <h1 style="margin-top:16px;">Service Presets</h1>
+  <p class="subtitle">Every Vektor T13 Type includes all presets from lower Types plus its own exclusive presets. Higher Types contain everything below. <strong>100+ services supported.</strong></p>
+  <div id="presetsContent"></div>
+</div>
+
+<footer class="footer">
+  <p>Dino Nexus LLC — Not affiliated with Vektor T13. All trademarks belong to their respective owners.</p>
+</footer>
+
+<script>
+// Domain mapping for favicon lookup
+var DOMAINS = {
+  'google':'google.com','facebook':'facebook.com','instagram':'instagram.com','linkedin':'linkedin.com','twitter':'twitter.com','x (twitter)':'x.com',
+  'chaturbate':'chaturbate.com','livejasmin':'livejasmin.com','onlyfans':'onlyfans.com',
+  '1xbet':'1xbet.com','asos':'asos.com','baidu':'baidu.com','ebay':'ebay.com','jd.com':'jd.com','paypal':'paypal.com','tinder':'tinder.com',
+  'alibaba':'alibaba.com','aliexpress':'aliexpress.com','1688':'1688.com','taobao':'taobao.com','tmall':'tmall.com','amazon':'amazon.com','farfetch':'farfetch.com','herman miller':'hermanmiller.com','the home depot':'homedepot.com','mobile.de':'mobile.de','mostbet':'mostbet.com','target':'target.com','the sandbox game':'sandbox.game','sweetwater sound':'sweetwater.com',
+  'adyen':'adyen.com','airbnb':'airbnb.com','apple':'apple.com','autoscout24':'autoscout24.com','bestbay':'bestbuy.com','bet365':'bet365.com','betsafe':'betsafe.com','betway':'betway.com','booking.com':'booking.com','cars.com':'cars.com','coolblue':'coolblue.nl','cybersource':'cybersource.com','eq trader':'eqtrader.com','etsy':'etsy.com','expedia':'expedia.com','iherb':'iherb.com','itaú unibanco':'itau.com.br','machinery trader':'machinerytrader.com','microsoft':'microsoft.com','neteller':'neteller.com','rv trader':'rvt.com','skrill':'skrill.com','seatgeek':'seatgeek.com','sportsbet.com.au':'sportsbet.com.au','stubhub':'stubhub.com','walmart':'walmart.com','western union':'westernunion.com','wise/transferwise':'wise.com',
+  'american express':'americanexpress.com','authorize.net':'authorize.net','coinbase':'coinbase.com','discover':'discover.com','love\'s travel stops':'loves.com','macy\'s':'macys.com','proctoru':'proctoru.com','square':'square.com','shopify':'shopify.com','stripe':'stripe.com','ticketmaster':'ticketmaster.com','vrbo':'vrbo.com','wells fargo':'wellsfargo.com',
+  'betano':'betano.com','binance':'binance.com','gusto':'gusto.com','inbet':'inbet.com','kraken':'kraken.com','localbitcoins':'localbitcoins.com','paxful':'paxful.com','quickbooks':'quickbooks.intuit.com','freshbooks':'freshbooks.com','wave financial':'waveapps.com','winbet':'winbet.bg',
+  'barclays':'barclays.co.uk','bbva':'bbva.com','bank of america':'bankofamerica.com','braintree':'braintreepayments.com','capital one':'capitalone.com','craigslist':'craigslist.org','geocomply':'geocomply.com','goemerchant':'goemerchant.com','lendingclub':'lendingclub.com','mercado libre':'mercadolibre.com','mercado pago':'mercadopago.com','patriot software':'patriotsoftware.com','payoneer':'payoneer.com','rbfcu':'rbfcu.org','seamlesschex':'seamlesschex.com','trust my travel':'trustmytravel.com','woocommerce':'woocommerce.com'
+};
+
+function getIcon(name) {
+  var key = name.toLowerCase().replace(/ *\(.*\)/,'').trim();
+  var domain = DOMAINS[key];
+  if (!domain) {
+    // Try fallback: remove spaces, append .com
+    domain = key.replace(/[^a-z0-9]/g,'') + '.com';
+  }
+  return 'https://www.google.com/s2/favicons?domain=' + domain + '&sz=32';
+}
+
+var PRESETS_DATA = [
+  {type:"TYPE 1",price:"$1,800",presets:["Google","Facebook","Instagram","LinkedIn","X (Twitter)"]},
+  {type:"TYPE 2",price:"$2,290",presets:["Chaturbate","LiveJasmin","OnlyFans"]},
+  {type:"TYPE 3",price:"$2,490",presets:["1Xbet","Asos","Baidu","eBay","JD.com","PayPal","Tinder"]},
+  {type:"TYPE 4",price:"$2,990",presets:["Alibaba","AliExpress","1688","Taobao","Tmall","Amazon","Farfetch","Herman Miller","The Home Depot","mobile.de","MostBet","Target","The Sandbox Game","Sweetwater Sound"]},
+  {type:"TYPE 5",price:"$3,990",presets:["Adyen","Airbnb","Apple","AutoScout24","BestBay","Bet365 (BG/ES/GR/UK)","Betsafe","Betway","Booking.com","Cars.com","Coolblue","Cybersource","EQ Trader","Etsy","Expedia","iHerb","Itaú Unibanco","Machinery Trader","Microsoft","NETELLER","RV Trader","Skrill","SeatGeek","Sportsbet.com.au","StubHub","Walmart","Western Union","Wise/TransferWise"]},
+  {type:"TYPE 6",price:"$4,990",presets:["American Express","Authorize.Net","Coinbase","Discover","Love's Travel Stops","Macy's","ProctorU","Square","Shopify","Stripe","Ticketmaster","VRBO","Wells Fargo"]},
+  {type:"TYPE 7",price:"$5,990",presets:["Betano","Binance","Gusto","Inbet","Kraken","LocalBitcoins","Paxful","QuickBooks","FreshBooks","Wave Financial","WINBET"]},
+  {type:"TYPE 8",price:"$9,490",presets:["Barclays","BBVA","Bank of America","Braintree","Capital One","Craigslist","GeoComply","goEmerchant","LendingClub","Mercado Libre","Mercado Pago","Patriot Software","Payoneer","RBFCU","SEAMLESSCHEX","Trust My Travel","WooCommerce","+2 Individual Presets"]},
+  {type:"TYPE 9",price:"$14,000",presets:["GeoComply (Enhanced)","Xpoint","WiFi Geolocation Spoofing System"]}
+];
+
+var allPresets = [];
+var cumulative = [];
+
+PRESETS_DATA.forEach(function(t,i){
+  cumulative = cumulative.concat(t.presets);
+  allPresets.push({type:t.type, price:t.price, presets:t.presets, cumulative:[...cumulative], index:i});
+});
+
+function renderPresets(){
+  var html = '';
+  allPresets.forEach(function(t){
+    var newOnly = t.presets;
+    var inherited = t.cumulative.slice(0, t.cumulative.length - newOnly.length);
+    html += '<div class="type-section">';
+    html += '<div class="type-header"><span class="type-badge">'+t.type+'</span><div><h2>'+t.type+'</h2><span class="type-price">Official: '+t.price+'/2PC &nbsp;|&nbsp; <strong>'+t.cumulative.length+' presets total</strong> ('+newOnly.length+' new)</span></div></div>';
+    html += '<div class="preset-grid">';
+    newOnly.forEach(function(p){
+      var icon = getIcon(p);
+      html += '<div class="preset-tag new"><img class="preset-icon" src="'+icon+'" loading="lazy" onerror="this.style.display=\'none\'">✨ '+p+'</div>';
+    });
+    if (inherited.length > 0){
+      var names = inherited.slice(0,6).map(function(x){return x;}).join(', ');
+      html += '<div class="inherited">Also includes all ' + inherited.length + ' presets from lower Types: ' + names + (inherited.length>6?'...':'') + '</div>';
+    }
+    html += '</div></div>';
+  });
+  document.getElementById('presetsContent').innerHTML = html;
+}
+
+// Theme
+function getThemeByTime(){var h=new Date().getHours();return(h>=6&&h<18)?'light':'dark'}
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️':'🌙';localStorage.setItem('da_theme',t)}
+function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')||'light';applyTheme(c==='dark'?'light':'dark')}
+(function(){var s=localStorage.getItem('da_theme');if(s){applyTheme(s);return}applyTheme(getThemeByTime());setInterval(function(){if(!localStorage.getItem('da_theme'))applyTheme(getThemeByTime())},60000)})();
+
+renderPresets();
+</script>
+</body>
+</html>

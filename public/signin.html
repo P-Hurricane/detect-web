@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — Dino Antidetect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f8fafc; --bg-card: #ffffff; --accent: #20D0F0; --accent-hover: #40D8F8; --text: #1e293b; --text-dim: #64748b; --border: #e2e8f0; --radius: 12px; --radius-sm: 8px; --red: #ef4444; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.auth-container { width: 100%; max-width: 420px; padding: 24px; }
+.auth-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px; }
+.logo { text-align: center; margin-bottom: 32px; }
+.logo a { font-size: 1.4rem; font-weight: 800; color: var(--accent); text-decoration: none; letter-spacing: -0.02em; }
+h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+.sub { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 28px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+.form-group input { width: 100%; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 0.95rem; font-family: inherit; transition: border-color .2s; }
+.form-group input:focus { outline: none; border-color: var(--accent); }
+.btn { display: block; width: 100%; padding: 12px; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all .2s; border: none; font-family: inherit; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.error { background: rgba(239,68,68,0.1); border: 1px solid var(--red); color: var(--red); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 16px; display: none; }
+.link { text-align: center; margin-top: 20px; font-size: 0.85rem; color: var(--text-dim); }
+.link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.link a:hover { text-decoration: underline; }
+.back-link { text-align: center; margin-top: 16px; }
+.back-link a { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; }
+.back-link a:hover { color: var(--text); }
+.loading { opacity: .7; pointer-events: none; }
+
+[data-theme="dark"] .logo-light { display: none; }
+[data-theme="light"] .logo-dark { display: none; }
+</style>
+</head>
+<body>
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="logo"><a href="/" ><img src="/assets/dino-logo.png" alt="Dino Antidetect" class="logo-img" style="height:40px;width:auto;"></a></div>
+    <h1 id="pageTitle">Sign In</h1>
+    <p class="sub" id="pageSub">Welcome back. Enter your credentials.</p>
+    <div class="error" id="error"></div>
+    <form id="authForm">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" required placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required placeholder="••••••••" minlength="6" autocomplete="current-password">
+      </div>
+      <div class="form-group" id="telegramGroup" style="display:none;">
+        <label for="telegram">Telegram Username</label>
+        <input type="text" id="telegram" placeholder="@username">
+      </div>
+      <button type="submit" class="btn btn-primary" id="submitBtn">Sign In</button>
+    </form>
+    <p class="link" id="switchLink">Don't have an account? <a href="/signup" id="switchAnchor">Sign Up →</a></p>
+    <p class="back-link"><a href="/">← Back to Home</a></p>
+  </div>
+</div>
+<script>
+var isSignup = window.location.pathname.includes('signup');
+document.getElementById('pageTitle').textContent = isSignup ? 'Create Account' : 'Sign In';
+document.getElementById('pageSub').textContent = isSignup ? 'Get started with Dino Antidetect.' : 'Welcome back. Enter your credentials.';
+document.getElementById('submitBtn').textContent = isSignup ? 'Create Account' : 'Sign In';
+if (isSignup) {
+  document.getElementById('telegramGroup').style.display = 'block';
+  document.getElementById('switchLink').innerHTML = 'Already have an account? <a href="/signin">Sign In →</a>';
+}
+
+document.getElementById('authForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var btn = document.getElementById('submitBtn');
+  var err = document.getElementById('error');
+  err.style.display = 'none';
+  btn.classList.add('loading');
+  btn.textContent = 'Processing...';
+
+  var body = { email: document.getElementById('email').value, password: document.getElementById('password').value };
+  if (isSignup) body.telegram = document.getElementById('telegram').value;
+
+  try {
+    var endpoint = isSignup ? '/api/auth/signup' : '/api/auth/signin';
+    var resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    var data = await resp.json();
+
+    if (!resp.ok) {
+      err.textContent = data.error || 'Something went wrong.';
+      err.style.display = 'block';
+      btn.classList.remove('loading');
+      btn.textContent = isSignup ? 'Create Account' : 'Sign In';
+      return;
+    }
+
+    localStorage.setItem('da_auth', data.token);
+    window.location.href = '/dashboard';
+  } catch (ex) {
+    err.textContent = 'Network error. Please try again.';
+    err.style.display = 'block';
+    btn.classList.remove('loading');
+    btn.textContent = isSignup ? 'Create Account' : 'Sign In';
+  }
+});
+
+// Redirect if already logged in
+if (localStorage.getItem('da_auth')) {
+  window.location.href = '/dashboard';
+}
+</script>
+<script>
+// ===== THEME AUTO-DETECT =====
+function getThemeByTime(){var h=new Date().getHours();return(h>=6&&h<18)?"light":"dark";}
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";localStorage.setItem("da_theme",t);}
+function toggleTheme(){var c=document.documentElement.getAttribute("data-theme")||"light";applyTheme(c==="dark"?"light":"dark");}
+(function(){var s=localStorage.getItem("da_theme");if(s){applyTheme(s);return;}applyTheme(getThemeByTime());setInterval(function(){if(!localStorage.getItem("da_theme"))applyTheme(getThemeByTime());},60000);})();
+</script>
+</body>
+</html>

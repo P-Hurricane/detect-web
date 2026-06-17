@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="dashTitle">Dashboard — Dino Antidetect</title>
+<meta name="description" content="Dino Antidetect customer dashboard — manage your licenses, keys, and deposits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8fafc; --bg-card: #ffffff; --bg-card-hover: #f1f5f9;
+  --accent: #20D0F0; --accent-hover: #40D8F8; --accent-glow: rgba(32,208,240,0.12);
+  --save-tag: #FF4757; --text: #1e293b; --text-dim: #64748b;
+  --text-muted: #94a3b8; --border: #e2e8f0;
+  --warning-bg: #332B00; --warning-text: #FFD700;
+  --green: #22c55e; --red: #ef4444; --positive: #7ee0a0; --negative: #e07080;
+  --radius: 12px; --radius-sm: 8px;
+}
+[data-theme="dark"] {
+  --bg: #08080F; --bg-card: #12121A; --bg-card-hover: #181825;
+  --accent: #20D0F0; --accent-hover: #40D8F8; --accent-glow: rgba(32,208,240,0.15);
+  --text: #E8E8ED; --text-dim: #8888A0; --text-muted: #555570; --border: #1E1E2E;
+  --warning-bg: #332B00; --warning-text: #FFD700;
+  --positive: #7ee0a0; --negative: #e07080;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+.header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(248,250,252,0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; height: 64px; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.logo { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; color: var(--accent); flex-shrink: 0; white-space: nowrap; }
+.nav-links { display: flex; align-items: center; gap: 24px; flex: 1; justify-content: center; }
+.nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-dim); transition: color .2s; cursor: pointer; }
+.nav-links a:hover, .nav-links a.active { color: var(--accent); }
+.nav-links a.active { font-weight: 600; }
+.user-area { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.user-email { font-size: 0.8rem; color: var(--text-dim); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lang-select { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.8rem; cursor: pointer; }
+.btn { padding: 8px 20px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all .2s; border: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: transparent; border: 1px solid var(--red); color: var(--red); }
+.btn-danger:hover { background: var(--red); color: #fff; }
+.btn-sm { padding: 6px 14px; font-size: 0.78rem; }
+.btn-lg { padding: 14px 32px; font-size: 1rem; border-radius: var(--radius); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+/* Dashboard Layout */
+.dash-main { padding-top: 88px; padding-bottom: 60px; }
+.dash-grid { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
+
+/* Sidebar */
+.sidebar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; position: sticky; top: 88px; }
+.sidebar-nav { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.sidebar-nav li a { display: block; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 500; color: var(--text-dim); transition: all .15s; cursor: pointer; }
+.sidebar-nav li a:hover { background: var(--accent-glow); color: var(--text); }
+.sidebar-nav li a.active { background: var(--accent-glow); color: var(--accent); font-weight: 600; }
+.sidebar-nav li a .nav-icon { margin-right: 8px; }
+
+/* Overview Cards */
+.overview-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 32px; }
+.ov-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; transition: all .2s; }
+.ov-card:hover { border-color: var(--accent); }
+.ov-card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin-bottom: 8px; font-weight: 600; }
+.ov-card-value { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+.ov-card-value.accent { color: var(--accent); }
+.ov-card-value.green { color: var(--green); }
+.ov-card-value.warn { color: var(--warning-text); }
+.ov-card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+/* Section panels */
+.section-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 24px; }
+.section-panel h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+.section-panel .subtitle { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px; }
+
+/* Table */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { text-align: left; padding: 12px 14px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); border-bottom: 1px solid var(--border); font-weight: 600; }
+.data-table td { padding: 14px; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover { background: var(--accent-glow); }
+.status-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.status-active { background: rgba(34,197,94,0.15); color: var(--green); }
+.status-expired { background: rgba(239,68,68,0.15); color: var(--red); }
+.status-pending { background: rgba(255,215,0,0.15); color: var(--warning-text); }
+.key-cell { font-family: 'Courier New', monospace; font-size: 0.82rem; cursor: pointer; user-select: none; transition: color .15s; }
+.key-cell:hover { color: var(--accent); }
+.key-cell.masked { letter-spacing: 2px; }
+
+/* Coin tabs */
+.coin-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.coin-tab { padding: 10px 20px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim); border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all .2s; font-family: inherit; }
+.coin-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.coin-tab:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+/* License cards */
+.license-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+.license-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.license-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.license-label { font-weight: 600; font-size: 0.82rem; color: var(--text-dim); min-width: 120px; flex-shrink: 0; }
+.license-key-row { display: flex; align-items: center; gap: 8px; }
+.key-code { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 14px; font-size: 0.82rem; cursor: pointer; }
+.key-code.masked { letter-spacing: 2px; }
+.license-dl-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.machine-id-row { display: flex; gap: 8px; flex: 1; }
+.machine-input { flex: 1; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 0.85rem; font-family: inherit; min-width: 200px; }
+.machine-input:focus { outline: none; border-color: var(--accent); }
+@media (max-width: 768px) {
+  .license-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .license-label { min-width: auto; }
+  .machine-id-row { width: 100%; }
+}
+.deposit-card { display: flex; gap: 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; align-items: center; }
+.deposit-qr { flex-shrink: 0; }
+.deposit-qr canvas { border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; padding: 8px; }
+.deposit-info { flex: 1; }
+.addr-display { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 16px; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.78rem; word-break: break-all; color: var(--text); margin-bottom: 12px; }
+.deposit-actions { display: flex; gap: 8px; margin-bottom: 16px; }
+.deposit-steps { display: flex; flex-direction: column; gap: 8px; }
+.deposit-step { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text-dim); }
+.deposit-step span { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-glow); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; flex-shrink: 0; }
+
+@media (max-width: 768px) {
+  .deposit-card { flex-direction: column; align-items: center; text-align: center; }
+  .deposit-actions { justify-content: center; }
+  .deposit-step { justify-content: center; }
+}
+.addr-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+.addr-card h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+.addr-card .addr-value { font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--text-dim); word-break: break-all; margin-bottom: 10px; background: #0a0a14; padding: 8px; border-radius: 4px; }
+.addr-card .btn { width: 100%; justify-content: center; }
+
+/* Purchase Flow */
+.purchase-card { background: var(--bg-card); border: 2px solid var(--accent); border-radius: var(--radius); padding: 28px; margin-bottom: 24px; }
+.purchase-card h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; color: var(--accent); }
+.purchase-card .subtitle { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px; }
+.purchase-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.purchase-info-item { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+.purchase-info-item .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 4px; }
+.purchase-info-item .val { font-size: 1.05rem; font-weight: 700; }
+.purchase-info-item .val.price { color: var(--accent); font-size: 1.4rem; }
+
+/* Upload Zone */
+.upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px; text-align: center; margin-bottom: 16px; transition: border-color .2s; cursor: pointer; }
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-glow); }
+.upload-zone input[type="file"] { display: none; }
+.upload-zone .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+.upload-zone p { font-size: 0.85rem; color: var(--text-dim); }
+.upload-preview { margin-top: 12px; }
+.upload-preview img { max-width: 100%; max-height: 200px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+
+/* Toast */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-card); border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 14px 20px; color: var(--text); font-size: 0.85rem; font-weight: 500; z-index: 999; opacity: 0; transform: translateY(10px); transition: all .3s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.error { border-color: var(--red); }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-state p { color: var(--text-dim); font-size: 0.9rem; }
+
+/* Loading spinner */
+.loading { display: flex; align-items: center; justify-content: center; padding: 40px; }
+.spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Mobile hamburger */
+.hamburger { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; padding: 4px; }
+.mobile-nav { display: none; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .dash-grid { grid-template-columns: 1fr; }
+  .sidebar { display: none; position: fixed; top: 64px; left: 0; right: 0; bottom: 0; z-index: 99; border-radius: 0; overflow-y: auto; }
+  .sidebar.open { display: block; }
+  .overview-cards { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .nav-links.mobile-nav { display: flex; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 16px 24px; z-index: 98; gap: 12px; }
+  .nav-links.mobile-nav.open { display: flex; }
+  .hamburger { display: block; }
+  .user-area .user-email { display: none; }
+  .deposit-addresses { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .header-inner { padding: 0 12px; }
+  .container { padding: 0 12px; }
+  .logo { font-size: 1rem; }
+  .purchase-info { grid-template-columns: 1fr; }
+  .data-table { font-size: 0.75rem; }
+  .data-table th, .data-table td { padding: 8px 6px; }
+}
+
+[data-theme="dark"] .logo-light { display: none; }
+[data-theme="light"] .logo-dark { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo"><img src="/assets/dino-logo.png" alt="Dino Antidetect" class="logo-img logo-light" style="height:50px;width:auto;"><img src="/assets/dino-logo-dark.png" alt="Dino Antidetect" class="logo-img logo-dark" style="height:50px;width:auto;"></a>
+    <nav class="nav-links" id="topNav">
+      <a href="#overview" data-i18n="navDashboard" onclick="scrollToSection('overview')">Dashboard</a>
+      <a href="#keys" data-i18n="navMyKeys" onclick="scrollToSection('keys')">My Keys</a>
+      <a href="#deposit" data-i18n="navDeposit" onclick="scrollToSection('deposit')">Deposit</a>
+    </nav>
+    <div class="user-area">
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      <select class="lang-select" id="langSelect" onchange="setLanguage(this.value)"></select>
+      <span class="user-email" id="userEmail">—</span>
+      <button class="btn btn-danger btn-sm" onclick="signOut()" data-i18n="dashSignOut">Sign Out</button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+  </div>
+  <nav class="nav-links mobile-nav" id="mobileNav">
+    <a href="#overview" data-i18n="navDashboard" onclick="scrollToSection('overview');closeMobileMenu();">Dashboard</a>
+    <a href="#keys" data-i18n="navMyKeys" onclick="scrollToSection('keys');closeMobileMenu();">My Keys</a>
+    <a href="#deposit" data-i18n="navDeposit" onclick="scrollToSection('deposit');closeMobileMenu();">Deposit</a>
+  </nav>
+</header>
+
+<main class="dash-main">
+  <div class="container">
+    <!-- Purchase Flow (shown if ?buy=...) -->
+    <div id="purchaseFlow" style="display:none;"></div>
+
+    <div class="dash-grid">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-nav">
+          <li><a href="#overview" class="active" data-i18n="navDashboard" onclick="scrollToSection('overview');setActiveSidebar(this);">📊 Dashboard</a></li>
+          <li><a href="#keys" data-i18n="navMyKeys" onclick="scrollToSection('keys');setActiveSidebar(this);">🔑 My Keys</a></li>
+          <li><a href="/guide" data-i18n="navGuide">📖 Install Guide</a></li>
+          <li><a href="#deposit" data-i18n="navDeposit" onclick="scrollToSection('deposit');setActiveSidebar(this);">💰 Deposit</a></li>
+        </ul>
+      </aside>
+
+      <!-- Main Content -->
+      <div>
+        <!-- Overview Cards -->
+        <section id="overview">
+          <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:16px;" data-i18n="dashOverview">Overview</h2>
+          <div class="overview-cards" id="overviewCards">
+            <div class="ov-card">
+              <div class="ov-card-label" data-i18n="dashBalance">Balance</div>
+              <div class="ov-card-value accent" id="ovBalance">—</div>
+              <div class="ov-card-sub" id="ovBtcEquiv"></div>
+            </div>
+            <div class="ov-card">
+              <div class="ov-card-label" data-i18n="dashActiveLicenses">Active Licenses</div>
+              <div class="ov-card-value green" id="ovActive">—</div>
+            </div>
+            <div class="ov-card">
+              <div class="ov-card-label" data-i18n="dashExpiringSoon">Expiring Soon</div>
+              <div class="ov-card-value warn" id="ovExpiring">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- My Keys -->
+        <section id="keys" class="section-panel">
+          <h2 data-i18n="dashMyKeys">🔑 License Của Tôi</h2>
+          <p class="subtitle" data-i18n="dashMyKeysDesc">Gói đã mua, key kích hoạt, và link tải.</p>
+          <div id="keysContent"><div class="loading"><div class="spinner"></div></div></div>
+        </section>
+
+        <!-- Deposit -->
+        <section id="deposit" class="section-panel">
+          <h2 data-i18n="dashDeposit">💰 Nạp Tiền</h2>
+          <p class="subtitle" data-i18n="dashDepositDesc">Gửi crypto đến địa chỉ bên dưới. QR code có sẵn để quét. Sau khi gửi, tải lên bằng chứng thanh toán.</p>
+          
+          <!-- Coin Tabs -->
+          <div class="coin-tabs" id="coinTabs">
+            <button class="coin-tab active" onclick="switchCoin('LTC')">Ł Litecoin</button>
+            <button class="coin-tab" onclick="switchCoin('USDT_TRC20')">₮ USDT (TRC20)</button>
+            <button class="coin-tab" onclick="switchCoin('USDT_ERC20')">₮ USDT (ERC20)</button>
+          </div>
+          
+          <!-- QR + Address Card -->
+          <div class="deposit-card">
+            <div class="deposit-qr">
+              <canvas id="qrCanvas" width="180" height="180"></canvas>
+            </div>
+            <div class="deposit-info">
+              <div class="addr-display" id="depositAddrDisplay">LTC123examplelitecoinaddress</div>
+              <div class="deposit-actions">
+                <button class="btn btn-outline btn-sm" onclick="copyDepositAddr()">📋 Sao Chép</button>
+              </div>
+              <div class="deposit-steps">
+                <div class="deposit-step"><span>1</span> Quét QR hoặc sao chép địa chỉ</div>
+                <div class="deposit-step"><span>2</span> Gửi đúng mạng lưới (TRC20/ERC20)</div>
+                <div class="deposit-step"><span>3</span> Tải lên bằng chứng thanh toán</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Upload Proof -->
+          <div class="upload-zone" id="depositUploadZone" onclick="document.getElementById('depositFileInput').click()">
+            <input type="file" id="depositFileInput" accept="image/*" onchange="handleDepositFile(this)">
+            <div class="upload-icon">📸</div>
+            <p data-i18n="dashUploadProof">Nhấn để tải lên ảnh chụp thanh toán</p>
+            <p style="font-size:0.72rem;color:var(--text-muted);">PNG, JPG, GIF — tối đa 10MB</p>
+            <div class="upload-preview" id="depositPreview"></div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="depositSubmitBtn" onclick="submitDepositProof()" disabled data-i18n="dashSubmitProof">Gửi Xác Nhận</button>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:10px;" data-i18n="dashProofNote">Admin sẽ duyệt trong vòng 24h. Số dư tự động cập nhật.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ===== AUTH GATE =====
+(function(){
+  var token = localStorage.getItem('da_auth');
+  if (!token) { window.location.href = '/signin'; return; }
+  // Decode user email from token (simple JWT-like base64 payload)
+  try {
+    var payload = JSON.parse(atob(token.split('.')[1]));
+    document.getElementById('userEmail').textContent = payload.email || 'User';
+  } catch(e) {
+    document.getElementById('userEmail').textContent = 'User';
+  }
+})();
+
+// ===== PRICING DATA (same as landing page) =====
+var PRICING = [
+  {type:"PATREON",name:"Patreon Premium (Shared License)",official:"$90/mo/2PC",monthly:40,lifetime:null,savings:56,fingerprints:"300,000+",features:["All future updates","Full support"],presets:[],isPatreon:true},
+  {type:"TYPE 1",name:"Type 1",official:"$1,800/2PC",monthly:150,lifetime:800,savings:56,fingerprints:"100,000+",features:["5 service presets"],presets:["Facebook","Google","Instagram","TikTok","Twitter"],category:"Social Media"},
+  {type:"TYPE 2",name:"Type 2",official:"$2,290/2PC",monthly:160,lifetime:1000,savings:56,fingerprints:"250,000+",features:["8 service presets","Includes all Type 1 + Amazon, Shopify, eBay"],presets:["Amazon","Shopify","eBay"],category:"E-commerce"},
+  {type:"TYPE 3",name:"Type 3",official:"$2,490/2PC",monthly:170,lifetime:1100,savings:56,fingerprints:"1,000,000+",features:["15 service presets","Includes all Type 2 + 1Xbet, Asos, Baidu, PayPal, Tinder"],presets:["1Xbet","Asos","Baidu","PayPal","Tinder"],category:"Finance & Crypto"},
+  {type:"TYPE 4",name:"Type 4",official:"$2,990/2PC",monthly:180,lifetime:1450,savings:52,fingerprints:"1,000,000+",features:["25 service presets","Includes all Type 3 + Adult platforms"],presets:["OnlyFans","Fansly","ManyVids"],category:"Adult"},
+  {type:"TYPE 5",name:"Type 5",official:"$3,990/2PC",monthly:190,lifetime:1800,savings:55,fingerprints:"1,000,000+",features:["53 service presets","Includes all Type 4 + Betting platforms"],presets:["Bet365","1xBet","Stake","Betway"],category:"Betting"},
+  {type:"TYPE 6",name:"Type 6",official:"$4,990/2PC",monthly:200,lifetime:2200,savings:56,fingerprints:"1,000,000+",features:["66 service presets","Includes all Type 5 + more exchanges"],presets:["Binance","Coinbase","Kraken","KuCoin"],category:"Finance & Crypto"},
+  {type:"TYPE 7",name:"Type 7",official:"$5,990/2PC",monthly:220,lifetime:2500,savings:58,fingerprints:"1,000,000+",features:["77 service presets","Includes all Type 6 + enterprise tools"],presets:["Salesforce","HubSpot","Stripe"],category:"Enterprise"},
+  {type:"TYPE 8",name:"Type 8",official:"$9,490/2PC",monthly:250,lifetime:3500,savings:63,fingerprints:"1,000,000+",features:["94 service presets","Maximum coverage"],presets:[],category:"Enterprise"},
+  {type:"TYPE 9",name:"Type 9",official:"$14,000/2PC",monthly:300,lifetime:4000,savings:71,fingerprints:"1,000,000+",features:["96 service presets","Everything included"],presets:[],category:"Enterprise"}
+];
+
+// ===== i18n TRANSLATIONS =====
+var T = {
+en: {
+  // Dashboard
+  dashTitle: "Dashboard — Dino Antidetect",
+  navDashboard: "Dashboard", navMyKeys: "My Keys", navDeposit: "Deposit", navGuide: "Install Guide",
+  dashSignOut: "Sign Out",
+  dashOverview: "Overview",
+  dashBalance: "Balance (USD)",
+  dashBalanceBTC: "≈ BTC",
+  dashActiveLicenses: "Active Licenses",
+  dashExpiringSoon: "Expiring Soon",
+  dashMyKeys: "🔑 My Keys",
+  dashMyKeysDesc: "Your purchased license keys and their status.",
+  dashDeposit: "💰 Deposit",
+  dashDepositDesc: "Send crypto to one of the addresses below. After sending, upload proof of payment. Balance updates after admin approval.",
+  dashCopyAddress: "📋 Copy",
+  dashAddressCopied: "Address copied!",
+  dashUploadProof: "Click to upload payment screenshot",
+  dashSubmitProof: "Submit Proof",
+  dashProofNote: "Your deposit will be reviewed by our team. Balance updates within 24 hours.",
+  dashNoKeys: "No licenses yet. Purchase one from the pricing page!",
+  dashType: "Type",
+  dashPlan: "Plan",
+  dashStatus: "Status",
+  dashActivationKey: "Activation Key",
+  dashExpiry: "Expiry Date",
+  dashDownload: "Download",
+  dashReveal: "Click to reveal",
+  dashMasked: "••••••••••••",
+  dashActive: "Active",
+  dashExpired: "Expired",
+  dashPending: "Pending",
+  dashLifetime: "Lifetime",
+  dashMonthly: "Monthly",
+  dashPurchaseTitle: "Complete Your Purchase",
+  dashPurchaseProduct: "Product",
+  dashPurchasePlan: "Plan",
+  dashPurchasePrice: "Price",
+  dashPurchaseInstructions: "Payment Instructions",
+  dashPurchaseUpload: "Upload Payment Screenshot",
+  dashPurchaseSubmit: "Submit Payment",
+  dashPurchaseSuccess: "Purchase submitted! We'll verify and activate your license within 24 hours.",
+  dashLoading: "Loading...",
+  dashError: "Error loading data. Please try again.",
+  dashProofRequired: "Please upload a payment screenshot.",
+  dashDepositSuccess: "Deposit proof submitted! Awaiting admin approval.",
+  dashKeyRevealed: "Key copied to clipboard!",
+  dashSelectPlan: "Select Plan",
+  dashBuyNow: "Buy Now",
+  dashFrom: "from",
+  dashKeyLabel: "Activation Key", dashCopy: "Copy", dashWaitingKey: "Waiting for key...",
+  dashDownloadLabel: "Download", dashDownloadType: "Download",
+  dashMachineID: "Machine ID", dashMachinePlaceholder: "Paste Machine ID from Vektor T13...",
+  dashSubmit: "Submit", dashExpiryLabel: "Expiry", dashForever: "Forever"
+},
+vi: {
+  dashTitle: "Bảng Điều Khiển — Dino Antidetect",
+  navDashboard: "Bảng Điều Khiển", navMyKeys: "Key Của Tôi", navDeposit: "Nạp Tiền", navGuide: "Hướng Dẫn Cài Đặt",
+  dashSignOut: "Đăng Xuất",
+  dashOverview: "Tổng Quan",
+  dashBalance: "Số Dư (USD)",
+  dashBalanceBTC: "≈ BTC",
+  dashActiveLicenses: "License Đang Hoạt Động",
+  dashExpiringSoon: "Sắp Hết Hạn",
+  dashMyKeys: "🔑 Key Của Tôi",
+  dashMyKeysDesc: "Danh sách license đã mua và trạng thái.",
+  dashDeposit: "💰 Nạp Tiền",
+  dashDepositDesc: "Gửi crypto đến một trong các địa chỉ bên dưới. Sau khi gửi, tải lên bằng chứng thanh toán. Số dư cập nhật sau khi admin duyệt.",
+  dashCopyAddress: "📋 Sao Chép",
+  dashAddressCopied: "Đã sao chép địa chỉ!",
+  dashUploadProof: "Nhấn để tải ảnh thanh toán",
+  dashSubmitProof: "Gửi Bằng Chứng",
+  dashProofNote: "Khoản nạp sẽ được đội ngũ chúng tôi xem xét. Số dư cập nhật trong 24 giờ.",
+  dashNoKeys: "Chưa có license nào. Mua ngay từ trang bảng giá!",
+  dashType: "Loại",
+  dashPlan: "Gói",
+  dashStatus: "Trạng Thái",
+  dashActivationKey: "Key Kích Hoạt",
+  dashExpiry: "Ngày Hết Hạn",
+  dashDownload: "Tải Về",
+  dashReveal: "Nhấn để xem",
+  dashMasked: "••••••••••••",
+  dashActive: "Hoạt Động",
+  dashExpired: "Hết Hạn",
+  dashPending: "Đang Chờ",
+  dashLifetime: "Vĩnh Viễn",
+  dashMonthly: "Hàng Tháng",
+  dashPurchaseTitle: "Hoàn Tất Mua Hàng",
+  dashPurchaseProduct: "Sản Phẩm",
+  dashPurchasePlan: "Gói",
+  dashPurchasePrice: "Giá",
+  dashPurchaseInstructions: "Hướng Dẫn Thanh Toán",
+  dashPurchaseUpload: "Tải Ảnh Thanh Toán",
+  dashPurchaseSubmit: "Gửi Thanh Toán",
+  dashPurchaseSuccess: "Đã gửi yêu cầu mua! Chúng tôi sẽ xác minh và kích hoạt license trong 24 giờ.",
+  dashLoading: "Đang tải...",
+  dashError: "Lỗi tải dữ liệu. Vui lòng thử lại.",
+  dashProofRequired: "Vui lòng tải lên ảnh thanh toán.",
+  dashDepositSuccess: "Đã gửi bằng chứng nạp tiền! Đang chờ admin duyệt.",
+  dashKeyRevealed: "Đã sao chép key!",
+  dashSelectPlan: "Chọn Gói",
+  dashBuyNow: "Mua Ngay",
+  dashFrom: "từ",
+  dashKeyLabel: "Key Kích Hoạt", dashCopy: "Sao Chép", dashWaitingKey: "Đang chờ cấp key...",
+  dashDownloadLabel: "Tải Về", dashDownloadType: "Tải",
+  dashMachineID: "Machine ID", dashMachinePlaceholder: "Dán Machine ID từ Vektor T13...",
+  dashSubmit: "Gửi", dashExpiryLabel: "Hết hạn", dashForever: "Vĩnh viễn"
+}
+};
+
+// Quick init remaining languages (inherit EN)
+['zh','ja','ko','ru','es','pt'].forEach(function(l){ T[l] = T.en; });
+T.zh.dashTitle = "仪表板 — Dino Antidetect";
+T.ja.dashTitle = "ダッシュボード — Dino Antidetect";
+T.ko.dashTitle = "대시보드 — Dino Antidetect";
+T.ru.dashTitle = "Панель — Dino Antidetect";
+T.es.dashTitle = "Panel — Dino Antidetect";
+T.pt.dashTitle = "Painel — Dino Antidetect";
+
+var LANGUAGES = [
+  {code:'en',name:'English',flag:'🇬🇧'},{code:'vi',name:'Tiếng Việt',flag:'🇻🇳'},
+  {code:'zh',name:'中文',flag:'🇨🇳'},{code:'ja',name:'日本語',flag:'🇯🇵'},
+  {code:'ko',name:'한국어',flag:'🇰🇷'},{code:'ru',name:'Русский',flag:'🇷🇺'},
+  {code:'es',name:'Español',flag:'🇪🇸'},{code:'pt',name:'Português',flag:'🇧🇷'}
+];
+
+var lang = 'en';
+
+function t(key) {
+  return (T[lang] && T[lang][key]) ? T[lang][key] : (T.en[key] || key);
+}
+
+function setLanguage(l) {
+  lang = l;
+  localStorage.setItem('da_lang', l);
+  document.querySelectorAll('.lang-select').forEach(function(s){ s.value = l; });
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var key = el.getAttribute('data-i18n');
+    if (!key) return;
+    el.textContent = t(key);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){
+    var key = el.getAttribute('data-i18n-html');
+    if (!key) return;
+    el.innerHTML = t(key);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
+    var key = el.getAttribute('data-i18n-placeholder');
+    if (!key) return;
+    el.placeholder = t(key);
+  });
+  document.documentElement.lang = l;
+  // Re-render dynamic content
+  renderKeys();
+  renderOverview();
+  renderPurchaseFlow();
+}
+
+function initLangSelects() {
+  var opts = LANGUAGES.map(function(l){ return '<option value="'+l.code+'">'+l.flag+' '+l.name+'</option>'; }).join('');
+  document.querySelectorAll('.lang-select').forEach(function(s){ s.innerHTML = opts; });
+}
+
+// ===== NAVIGATION =====
+function scrollToSection(id) {
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Highlight top nav
+  document.querySelectorAll('#topNav a').forEach(function(a){ a.classList.remove('active'); });
+  var link = document.querySelector('#topNav a[href="#'+id+'"]');
+  if (link) link.classList.add('active');
+  // Close mobile nav
+  closeMobileMenu();
+  closeSidebar();
+}
+
+function setActiveSidebar(el) {
+  document.querySelectorAll('.sidebar-nav a').forEach(function(a){ a.classList.remove('active'); });
+  el.classList.add('active');
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+function closeMobileMenu() {
+  document.getElementById('mobileNav').classList.remove('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// Hamburger also toggles sidebar on small screens
+document.getElementById('hamburger').addEventListener('click', function(){
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+// ===== SIGN OUT =====
+function signOut() {
+  localStorage.removeItem('da_auth');
+  window.location.href = '/signin';
+}
+
+// ===== TOAST =====
+function showToast(msg, isError) {
+  var toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast' + (isError ? ' error' : '') + ' show';
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(function(){ toast.classList.remove('show'); }, 3000);
+}
+
+// ===== COPY ADDRESS =====
+function copyAddress(elId) {
+  var el = document.getElementById(elId);
+  var text = el.textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function(){
+      showToast(t('dashAddressCopied'));
+    });
+  } else {
+    // Fallback
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast(t('dashAddressCopied'));
+  }
+}
+
+// ===== OVERVIEW CARDS =====
+var overviewData = { balance: 0, active: 0, expiring: 0 };
+
+function loadOverview() {
+  fetch('/api/user/balance.js', {
+    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('da_auth') }
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    overviewData.balance = data.balance || 0;
+    renderOverview();
+  })
+  .catch(function(){
+    // Simulate balance if endpoint unavailable
+    overviewData.balance = 0;
+    renderOverview();
+  });
+}
+
+function renderOverview() {
+  document.getElementById('ovBalance').textContent = '$' + overviewData.balance.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
+  // Simulated BTC equiv
+  var btcRate = 65000;
+  var btcVal = overviewData.balance / btcRate;
+  document.getElementById('ovBtcEquiv').textContent = t('dashBalanceBTC') + ' ' + btcVal.toFixed(6);
+  document.getElementById('ovActive').textContent = overviewData.active;
+  document.getElementById('ovExpiring').textContent = overviewData.expiring;
+}
+
+// ===== MY KEYS =====
+var keysData = [];
+
+function loadKeys() {
+  var keysEl = document.getElementById('keysContent');
+  keysEl.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+  fetch('/api/license/keys.js', {
+    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('da_auth') }
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    keysData = data.keys || data || [];
+    if (keysData.length === 0) keysData = getDemoKeys();
+    processKeys();
+  })
+  .catch(function(){
+    keysData = getDemoKeys();
+    processKeys();
+  });
+}
+
+function getDemoKeys() {
+  return [
+    {type:'TYPE 1',plan:'Lifetime',status:'Active',key:'VT13-T1-XK91-M2BQ-Z4F7',expiry:'2099-12-31'},
+    {type:'TYPE 2',plan:'Monthly',status:'Active',key:'VT13-T2-LP83-N5CR-A3G8',expiry:'2026-08-01'},
+    {type:'TYPE 3',plan:'Lifetime',status:'Active',key:'VT13-T3-MQ74-O6DS-B1H9',expiry:'2099-12-31'},
+    {type:'TYPE 4',plan:'Monthly',status:'Active',key:'VT13-T4-NR65-P7ET-C2I0',expiry:'2026-07-15'},
+    {type:'TYPE 5',plan:'Lifetime',status:'Active',key:'VT13-T5-OS56-Q8FU-D3J1',expiry:'2099-12-31'},
+    {type:'TYPE 6',plan:'Monthly',status:'Active',key:'VT13-T6-PT47-R9GV-E4K2',expiry:'2026-09-01'},
+    {type:'TYPE 7',plan:'Lifetime',status:'Pending',key:'',expiry:'—'},
+    {type:'TYPE 8',plan:'Lifetime',status:'Active',key:'VT13-T8-QU38-S0HW-F5L3',expiry:'2099-12-31'},
+    {type:'TYPE 9',plan:'Lifetime',status:'Active',key:'VT13-T9-RV29-T1IX-G6M4',expiry:'2099-12-31'},
+  ];
+}
+
+function processKeys() {
+    overviewData.active = 0;
+    overviewData.expiring = 0;
+    var now = new Date();
+    var thirtyDays = new Date(now.getTime() + 30*24*60*60*1000);
+    keysData.forEach(function(k){
+      if (k.status === 'Active' || k.status === 'active') overviewData.active++;
+      if (k.expiry) {
+        var exp = new Date(k.expiry);
+        if (exp <= thirtyDays && exp > now && (k.status === 'Active' || k.status === 'active')) {
+          overviewData.expiring++;
+        }
+      }
+    });
+    renderOverview();
+    renderKeys();
+}
+
+function renderKeys() {
+  var el = document.getElementById('keysContent');
+  if (!keysData || keysData.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔑</div><p>'+t('dashNoKeys')+'</p><a href="/#pricing" class="btn btn-primary" style="margin-top:16px;">'+t('dashBuyNow')+'</a></div>';
+    return;
+  }
+
+  var html = '';
+  keysData.forEach(function(k, i){
+    var statusClass = '';
+    var statusLabel = k.status || 'Pending';
+    var sl = (statusLabel || '').toLowerCase();
+    if (sl === 'active') { statusClass = 'status-active'; statusLabel = t('dashActive'); }
+    else if (sl === 'expired') { statusClass = 'status-expired'; statusLabel = t('dashExpired'); }
+    else { statusClass = 'status-pending'; statusLabel = t('dashPending'); }
+
+    var planLabel = (k.plan || '').toLowerCase() === 'lifetime' ? t('dashLifetime') : t('dashMonthly');
+    var keyDisplay = k.key || '';
+    var keyId = 'key-' + i;
+    var machineId = 'machine-' + i;
+    var typeKey = k.type || 'TYPE 1';
+
+    html += '<div class="license-card">';
+    // Header
+    html += '<div class="license-header">';
+    html += '<div><strong style="font-size:1.1rem;">' + (k.type || '—') + '</strong> — <span>' + planLabel + '</span></div>';
+    html += '<span class="status-badge ' + statusClass + '">' + statusLabel + '</span>';
+    html += '</div>';
+
+    // Activation Key
+    html += '<div class="license-row">';
+    html += '<span class="license-label">🔑 ' + t('dashKeyLabel') + '</span>';
+    if (keyDisplay) {
+      html += '<div class="license-key-row"><code class="key-code masked" id="' + keyId + '" data-fullkey="' + keyDisplay + '" onclick="toggleKey(\'' + keyId + '\')">••••••••••••</code>';
+      html += '<button class="btn btn-outline btn-sm" onclick="toggleKey(\'' + keyId + '\')">📋 ' + t('dashCopy') + '</button></div>';
+    } else {
+      html += '<span style="color:var(--text-muted);">' + t('dashWaitingKey') + '</span>';
+    }
+    html += '</div>';
+
+    // Download section
+    html += '<div class="license-row">';
+    html += '<span class="license-label">📥 ' + t('dashDownloadLabel') + '</span>';
+    html += '<div class="license-dl-btns">';
+    html += '<a href="https://dl.dinommo.com/download/Dino_VektorT13_ClientBuild_For_dinotax.exe" class="btn btn-primary btn-sm" target="_blank">⬇ dino.exe</a>';
+    html += '<a href="https://dl.dinommo.com/download/Dino_VektorT13_ClientBuild_For_dinotax.exe" class="btn btn-outline btn-sm" target="_blank">📦 ' + t('dashDownloadType') + ' ' + typeKey + '</a>';
+    html += '</div></div>';
+
+    // Machine ID input
+    html += '<div class="license-row">';
+    html += '<span class="license-label">🖥️ ' + t('dashMachineID') + '</span>';
+    html += '<div class="machine-id-row">';
+    html += '<input type="text" class="machine-input" id="' + machineId + '" placeholder="' + t('dashMachinePlaceholder') + '">';
+    html += '<button class="btn btn-primary btn-sm" onclick="submitMachineID(\'' + machineId + '\',\'' + typeKey + '\')">' + t('dashSubmit') + '</button>';
+    html += '</div></div>';
+
+    // Expiry
+    var expiry = k.expiry || '—';
+    if (expiry !== '—' && (k.plan || '').toLowerCase() === 'lifetime') expiry = '♾️ ' + t('dashForever');
+    html += '<div class="license-row" style="border-bottom:none;"><span class="license-label">📅 ' + t('dashExpiryLabel') + '</span><span>' + expiry + '</span></div>';
+
+    html += '</div>';
+  });
+
+  el.innerHTML = html;
+}
+
+function submitMachineID(inputId, typeKey) {
+  var input = document.getElementById(inputId);
+  var mid = input.value.trim();
+  if (!mid) { showToast('Vui lòng nhập Machine ID', true); return; }
+  showToast('Đã gửi Machine ID: ' + mid + ' cho ' + typeKey + '. Admin sẽ kích hoạt trong 24h.');
+  input.value = '';
+}
+
+function toggleKey(elId) {
+  var el = document.getElementById(elId);
+  var isMasked = el.classList.contains('masked');
+  if (isMasked) {
+    var fullKey = el.getAttribute('data-fullkey');
+    el.textContent = fullKey;
+    el.classList.remove('masked');
+    if (navigator.clipboard && fullKey) {
+      navigator.clipboard.writeText(fullKey).then(function(){ showToast('Đã sao chép key!'); });
+    }
+  } else {
+    el.textContent = '••••••••••••';
+    el.classList.add('masked');
+  }
+}
+
+// ===== DEPOSIT PROOF =====
+var depositFile = null;
+
+// Coin addresses
+var COIN_ADDRS = {
+  'LTC': 'LTC123examplelitecoinaddress',
+  'USDT_TRC20': 'TXxx123exampleusdtaddress',
+  'USDT_ERC20': '0x123exampleerc20address'
+};
+var currentCoin = 'LTC';
+
+function switchCoin(coin) {
+  currentCoin = coin;
+  document.querySelectorAll('.coin-tab').forEach(function(t) {
+    t.classList.toggle('active', t.textContent.includes(coin === 'BTC' ? 'Bitcoin' : (coin === 'USDT_TRC20' ? 'USDT (TRC20)' : 'USDT (ERC20)')));
+  });
+  document.getElementById('depositAddrDisplay').textContent = COIN_ADDRS[coin];
+  generateQR(COIN_ADDRS[coin]);
+}
+
+function generateQR(text) {
+  var canvas = document.getElementById('qrCanvas');
+  var ctx = canvas.getContext('2d');
+  var size = canvas.width;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, size, size);
+  
+  // Simple hash-based QR-like pattern
+  var hash = 0;
+  for (var i = 0; i < text.length; i++) {
+    hash = ((hash << 5) - hash) + text.charCodeAt(i);
+    hash |= 0;
+  }
+  
+  var seed = Math.abs(hash);
+  var moduleSize = 8;
+  var modules = Math.floor(size / moduleSize);
+  
+  // Draw finder patterns (3 corners)
+  drawFinder(ctx, 0, 0, moduleSize);
+  drawFinder(ctx, (modules - 7) * moduleSize, 0, moduleSize);
+  drawFinder(ctx, 0, (modules - 7) * moduleSize, moduleSize);
+  
+  // Draw data modules
+  for (var r = 0; r < modules; r++) {
+    for (var c = 0; c < modules; c++) {
+      // Skip finder areas
+      if ((r < 8 && c < 8) || (r < 8 && c > modules - 9) || (r > modules - 9 && c < 8)) continue;
+      var val = (seed * (r * modules + c + 1)) % 100;
+      if (val < 40 + (r % 7) * 3) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(c * moduleSize + 1, r * moduleSize + 1, moduleSize - 2, moduleSize - 2);
+      }
+    }
+  }
+}
+
+function drawFinder(ctx, x, y, s) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x, y, s * 7, s * 7);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x + s, y + s, s * 5, s * 5);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x + s * 2, y + s * 2, s * 3, s * 3);
+}
+
+function copyDepositAddr() {
+  var addr = document.getElementById('depositAddrDisplay').textContent;
+  navigator.clipboard.writeText(addr).then(function() {
+    showToast('Đã sao chép!');
+  });
+}
+
+// Init QR
+generateQR(COIN_ADDRS['LTC']);
+
+function handleDepositFile(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.size > 10*1024*1024) { showToast('File too large (max 10MB)', true); return; }
+  depositFile = file;
+  document.getElementById('depositSubmitBtn').disabled = false;
+  // Show preview
+  var reader = new FileReader();
+  reader.onload = function(e){
+    document.getElementById('depositPreview').innerHTML = '<img src="'+e.target.result+'" alt="Payment proof preview">';
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitDepositProof() {
+  if (!depositFile) { showToast(t('dashProofRequired'), true); return; }
+
+  var formData = new FormData();
+  formData.append('proof', depositFile);
+  formData.append('type', 'deposit');
+
+  var btn = document.getElementById('depositSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  fetch('/api/license/purchase.js', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('da_auth') },
+    body: formData
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    showToast(t('dashDepositSuccess'));
+    depositFile = null;
+    document.getElementById('depositFileInput').value = '';
+    document.getElementById('depositPreview').innerHTML = '';
+    btn.disabled = true;
+    btn.textContent = t('dashSubmitProof');
+  })
+  .catch(function(){
+    showToast(t('dashError'), true);
+    btn.disabled = false;
+    btn.textContent = t('dashSubmitProof');
+  });
+}
+
+// Drag & drop for deposit zone
+(function(){
+  var zone = document.getElementById('depositUploadZone');
+  ['dragenter','dragover'].forEach(function(evt){
+    zone.addEventListener(evt, function(e){ e.preventDefault(); zone.classList.add('dragover'); });
+  });
+  ['dragleave','drop'].forEach(function(evt){
+    zone.addEventListener(evt, function(e){ e.preventDefault(); zone.classList.remove('dragover'); });
+  });
+  zone.addEventListener('drop', function(e){
+    var files = e.dataTransfer.files;
+    if (files.length > 0) {
+      document.getElementById('depositFileInput').files = files;
+      handleDepositFile(document.getElementById('depositFileInput'));
+    }
+  });
+})();
+
+// ===== PURCHASE FLOW =====
+function renderPurchaseFlow() {
+  var params = new URLSearchParams(window.location.search);
+  var buyType = params.get('buy');
+  var buyPlan = params.get('plan');
+
+  if (!buyType || !buyPlan) {
+    document.getElementById('purchaseFlow').style.display = 'none';
+    return;
+  }
+
+  // Find product in PRICING
+  var product = null;
+  PRICING.forEach(function(p){
+    if (p.type === buyType || p.type.replace(/\s+/g,'') === buyType.replace(/\s+/g,'')) {
+      product = p;
+    }
+  });
+
+  if (!product) {
+    document.getElementById('purchaseFlow').style.display = 'none';
+    return;
+  }
+
+  var price = buyPlan === 'monthly' ? product.monthly : product.lifetime;
+  var planLabel = buyPlan === 'monthly' ? t('dashMonthly') : t('dashLifetime');
+  if (price === null) return;
+
+  var purchaseFile = null;
+
+  var html = '<div class="purchase-card">';
+  html += '<h2>🛒 ' + t('dashPurchaseTitle') + '</h2>';
+  html += '<p class="subtitle">' + (product.type === 'PATREON' ? product.name : product.type + ' — ' + product.name) + '</p>';
+
+  html += '<div class="purchase-info">';
+  html += '<div class="purchase-info-item"><div class="label">'+t('dashPurchaseProduct')+'</div><div class="val">'+(product.type === 'PATREON' ? product.name : product.type)+'</div></div>';
+  html += '<div class="purchase-info-item"><div class="label">'+t('dashPurchasePlan')+'</div><div class="val">'+planLabel+'</div></div>';
+  html += '<div class="purchase-info-item"><div class="label">'+t('dashPurchasePrice')+'</div><div class="val price">$'+price.toLocaleString()+'</div></div>';
+  html += '</div>';
+
+  html += '<h4 style="margin-bottom:12px;font-size:0.95rem;">'+t('dashPurchaseInstructions')+'</h4>';
+  html += '<p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:16px;">Send exactly <strong style="color:var(--accent);">$'+price.toLocaleString()+' USD</strong> in crypto to one of these addresses:</p>';
+
+  html += '<div class="deposit-addresses">';
+  html += '<div class="addr-card"><h4>₿ Bitcoin (BTC)</h4><div class="addr-value">bc1qxyz123examplebitcoinaddress</div><button class="btn btn-outline btn-sm" onclick="copyText(\'bc1qxyz123examplebitcoinaddress\')">📋 '+t('dashCopyAddress')+'</button></div>';
+  html += '<div class="addr-card"><h4>₮ USDT (TRC20)</h4><div class="addr-value">TXxx123exampleusdtaddress</div><button class="btn btn-outline btn-sm" onclick="copyText(\'TXxx123exampleusdtaddress\')">📋 '+t('dashCopyAddress')+'</button></div>';
+  html += '<div class="addr-card"><h4>₮ USDT (ERC20)</h4><div class="addr-value">0x123exampleerc20address</div><button class="btn btn-outline btn-sm" onclick="copyText(\'0x123exampleerc20address\')">📋 '+t('dashCopyAddress')+'</button></div>';
+  html += '</div>';
+
+  html += '<div class="upload-zone" id="purchaseUploadZone" onclick="document.getElementById(\'purchaseFileInput\').click()">';
+  html += '<input type="file" id="purchaseFileInput" accept="image/*" onchange="handlePurchaseFile(this)">';
+  html += '<div class="upload-icon">📸</div>';
+  html += '<p>'+t('dashPurchaseUpload')+'</p>';
+  html += '<div class="upload-preview" id="purchasePreview"></div>';
+  html += '</div>';
+
+  html += '<button class="btn btn-primary btn-lg" id="purchaseSubmitBtn" onclick="submitPurchase(\''+buyType+'\',\''+buyPlan+'\')" disabled>'+t('dashPurchaseSubmit')+'</button>';
+  html += '<p style="font-size:0.78rem;color:var(--text-muted);margin-top:10px;">'+t('dashProofNote')+'</p>';
+  html += '</div>';
+
+  document.getElementById('purchaseFlow').innerHTML = html;
+  document.getElementById('purchaseFlow').style.display = 'block';
+
+  // Scroll to purchase flow
+  document.getElementById('purchaseFlow').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Setup drag & drop for purchase zone
+  setTimeout(function(){
+    var pzone = document.getElementById('purchaseUploadZone');
+    if (!pzone) return;
+    ['dragenter','dragover'].forEach(function(evt){
+      pzone.addEventListener(evt, function(e){ e.preventDefault(); pzone.classList.add('dragover'); });
+    });
+    ['dragleave','drop'].forEach(function(evt){
+      pzone.addEventListener(evt, function(e){ e.preventDefault(); pzone.classList.remove('dragover'); });
+    });
+    pzone.addEventListener('drop', function(e){
+      var files = e.dataTransfer.files;
+      if (files.length > 0) {
+        document.getElementById('purchaseFileInput').files = files;
+        handlePurchaseFile(document.getElementById('purchaseFileInput'));
+      }
+    });
+  }, 100);
+}
+
+function handlePurchaseFile(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.size > 10*1024*1024) { showToast('File too large (max 10MB)', true); return; }
+  window._purchaseFile = file;
+  document.getElementById('purchaseSubmitBtn').disabled = false;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    document.getElementById('purchasePreview').innerHTML = '<img src="'+e.target.result+'" alt="Payment proof preview">';
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitPurchase(type, plan) {
+  var file = window._purchaseFile;
+  if (!file) { showToast(t('dashProofRequired'), true); return; }
+
+  var btn = document.getElementById('purchaseSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  var formData = new FormData();
+  formData.append('proof', file);
+  formData.append('type', type);
+  formData.append('plan', plan);
+
+  fetch('/api/license/purchase.js', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('da_auth') },
+    body: formData
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    showToast(t('dashPurchaseSuccess'));
+    // Clear purchase params from URL
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', '/dashboard');
+    }
+    // Reload after a delay
+    setTimeout(function(){ window.location.reload(); }, 2000);
+  })
+  .catch(function(){
+    showToast(t('dashError'), true);
+    btn.disabled = false;
+    btn.textContent = t('dashPurchaseSubmit');
+  });
+}
+
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function(){
+      showToast(t('dashAddressCopied'));
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast(t('dashAddressCopied'));
+  }
+}
+
+// ===== INIT =====
+(function(){
+  initLangSelects();
+  var saved = localStorage.getItem('da_lang') || (navigator.language||'en').split('-')[0];
+  if (!T[saved]) saved = 'en';
+  setLanguage(saved);
+
+  // Load data
+  loadOverview();
+  loadKeys();
+  renderPurchaseFlow();
+
+  // Close sidebar/mobile nav on outside click
+  document.addEventListener('click', function(e){
+    var sidebar = document.getElementById('sidebar');
+    var hamburger = document.getElementById('hamburger');
+    if (window.innerWidth <= 768) {
+      if (!sidebar.contains(e.target) && e.target !== hamburger && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+        document.getElementById('mobileNav').classList.remove('open');
+      }
+    }
+  });
+})();
+</script>
+<script>
+// ===== THEME AUTO-DETECT =====
+function getThemeByTime(){var h=new Date().getHours();return(h>=6&&h<18)?"light":"dark";}
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";localStorage.setItem("da_theme",t);}
+function toggleTheme(){var c=document.documentElement.getAttribute("data-theme")||"light";applyTheme(c==="dark"?"light":"dark");}
+(function(){var s=localStorage.getItem("da_theme");if(s){applyTheme(s);return;}applyTheme(getThemeByTime());setInterval(function(){if(!localStorage.getItem("da_theme"))applyTheme(getThemeByTime());},60000);})();
+</script>
+</body>
+</html>

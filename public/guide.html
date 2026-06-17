@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Installation Guide — Dino Antidetect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f8fafc; --bg-card: #ffffff; --accent: #20D0F0; --accent-hover: #40D8F8; --accent-glow: rgba(32,208,240,0.12); --text: #1e293b; --text-dim: #64748b; --text-muted: #94a3b8; --border: #e2e8f0; --radius: 12px; --radius-sm: 8px; --warning-bg: #332B00; --warning-text: #FFD700; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+a { color: var(--accent); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+.container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+.header { position: sticky; top: 0; z-index: 100; background: rgba(248,250,252,0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; max-width: 860px; margin: 0 auto; padding: 0 24px; }
+.logo { font-size: 1.3rem; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+.back-link { font-size: 0.85rem; color: var(--text-dim); transition: color .2s; }
+.back-link:hover { color: var(--text); text-decoration: none; }
+
+/* Content */
+.page { padding: 60px 0; }
+h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+.subtitle { font-size: 1.1rem; color: var(--text-dim); margin-bottom: 40px; }
+
+/* Warning */
+.warning-box { background: var(--warning-bg); border: 1px solid var(--warning-text); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 40px; }
+.warning-box p { color: var(--warning-text); font-size: 0.95rem; font-weight: 500; line-height: 1.7; }
+
+/* Steps */
+.steps-list { display: flex; flex-direction: column; gap: 24px; }
+.step-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; transition: border-color .2s; }
+.step-card:hover { border-color: var(--accent); }
+.step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.step-badge { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-glow); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800; flex-shrink: 0; }
+.step-header h2 { font-size: 1.3rem; font-weight: 700; }
+.step-body { color: var(--text-dim); font-size: 0.95rem; line-height: 1.8; }
+.step-body p { margin-bottom: 12px; }
+.code-block { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin: 12px 0; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent); word-break: break-all; overflow-wrap: break-word; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all .2s; border: none; text-decoration: none; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); text-decoration: none; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+/* Telegram pill */
+.tg-pill { display: inline-flex; align-items: center; gap: 6px; background: #0088cc; color: #fff; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+.tg-pill:hover { opacity: 0.9; text-decoration: none; }
+
+/* Lang switcher */
+.lang-switch { display: flex; gap: 4px; margin-bottom: 24px; }
+.lang-switch button { padding: 6px 14px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); border-radius: 20px; font-size: 0.78rem; cursor: pointer; transition: all .2s; font-family: inherit; }
+.lang-switch button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+@media (max-width: 768px) {
+  h1 { font-size: 1.6rem; }
+  .step-card { padding: 24px; }
+}
+
+[data-theme="dark"] .logo-light { display: none; }
+[data-theme="light"] .logo-dark { display: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo"><img src="/assets/dino-logo.png" alt="Dino Antidetect" class="logo-img logo-light" style="height:50px;width:auto;"><img src="/assets/dino-logo-dark.png" alt="Dino Antidetect" class="logo-img logo-dark" style="height:50px;width:auto;"></a>
+    <a href="/" class="back-link">← Back to Home</a>
+  </div>
+</header>
+
+<div class="page container">
+  <div class="lang-switch">
+    <button class="active" onclick="switchLang('en')">🇬🇧 English</button>
+    <button onclick="switchLang('vi')">🇻🇳 Tiếng Việt</button>
+  </div>
+
+  <h1 id="gTitle">Installation Guide</h1>
+  <p class="subtitle" id="gSub">Follow these steps to install and activate your Vektor T13 license.</p>
+
+  <div class="warning-box">
+    <p>⚠️ <strong>Important:</strong> This is a Microsoft bypass program, so it will be falsely detected as a virus. Files may be deleted by Windows Defender. You must temporarily disable antivirus before proceeding.</p>
+  </div>
+
+  <div class="steps-list">
+
+    <!-- S1 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-badge">1</div>
+        <h2>Turn Off Windows Defender</h2>
+      </div>
+      <div class="step-body">
+        <p>Download <strong>Defender Control</strong> — a lightweight tool to disable Windows Defender:</p>
+        <div class="code-block">https://www.sordum.org/downloads/?st-defender-control</div>
+        <p>Run the tool and click <strong>"Disable Windows Defender"</strong>. This is necessary because the bypass program will be falsely flagged as malicious.</p>
+        <a href="https://www.sordum.org/downloads/?st-defender-control" target="_blank" class="btn btn-outline">Download Defender Control →</a>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-badge">2</div>
+        <h2>Download & Install via dino.exe</h2>
+      </div>
+      <div class="step-body">
+        <p>Vektor T13's policy is not to share the installation files, so you must install through our server:</p>
+        <div class="code-block">https://dl.dinommo.com/download/Dino_VektorT13_ClientBuild_For_dinotax.exe</div>
+        <p>After downloading, <strong>contact us on Telegram</strong> to receive your installation key:</p>
+        <a href="https://t.me/dinotax" target="_blank" class="tg-pill">💬 @dinotax on Telegram</a>
+        <p style="margin-top:16px;">Run <code>dino.exe</code> and enter the installation key we provide. The genuine Vektor T13 software will be installed automatically.</p>
+        <a href="https://dl.dinommo.com/download/Dino_VektorT13_ClientBuild_For_dinotax.exe" class="btn btn-primary" style="margin-top:8px;">⬇ Download dino.exe</a>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-badge">3</div>
+        <h2>Open License Settings</h2>
+      </div>
+      <div class="step-body">
+        <p>After installation is complete, launch Vektor T13 and navigate to:</p>
+        <p style="font-size:1.1rem;font-weight:600;color:var(--text);">
+          Antidetect Personal → <span style="color:var(--accent);">Tools</span> → <span style="color:var(--accent);">Preferences</span> → <span style="color:var(--accent);">License</span>
+        </p>
+        <p>You will see your unique <strong>Machine ID</strong> on this screen. Keep this window open.</p>
+      </div>
+    </div>
+
+    <!-- S4 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-badge">4</div>
+        <h2>Activate Your License</h2>
+      </div>
+      <div class="step-body">
+        <p>Paste your <strong>Machine ID</strong> into your Dashboard on this website to activate your license.</p>
+        <p>Once submitted, your license will be activated within minutes. Restart Vektor T13 and you're ready to go.</p>
+        <a href="/dashboard" class="btn btn-primary">Go to Dashboard →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <p style="text-align:center; margin-top:40px; color:var(--text-muted); font-size:0.85rem;">Need help? Contact <a href="https://t.me/dinotax" target="_blank">@dinotax</a> on Telegram.</p>
+</div>
+
+<script>
+var content = {
+  en: {
+    title: "Installation Guide",
+    sub: "Follow these steps to install and activate your Vektor T13 license.",
+    warningTitle: "Important:",
+    warningText: "This is a Microsoft bypass program, so it will be falsely detected as a virus. Files may be deleted by Windows Defender. You must temporarily disable antivirus before proceeding.",
+    s1Title: "Turn Off Windows Defender",
+    s1Desc: "Download <strong>Defender Control</strong> — a lightweight tool to disable Windows Defender:",
+    s1Btn: "Download Defender Control →",
+    s2Title: "Download & Install via dino.exe",
+    s2Desc1: "Vektor T13's policy is not to share the installation files, so you must install through our server:",
+    s2Desc2: "After downloading, <strong>contact us on Telegram</strong> to receive your installation key:",
+    s2Desc3: "Run <code>dino.exe</code> and enter the installation key we provide. The genuine Vektor T13 software will be installed automatically.",
+    s2Btn: "⬇ Download dino.exe",
+    s3Title: "Open License Settings",
+    s3Path: "Antidetect Personal → <span style=\"color:var(--accent);\">Tools</span> → <span style=\"color:var(--accent);\">Preferences</span> → <span style=\"color:var(--accent);\">License</span>",
+    s3Desc: "You will see your unique <strong>Machine ID</strong> on this screen. Keep this window open.",
+    s4Title: "Activate Your License",
+    s4Desc1: "Paste your <strong>Machine ID</strong> into your Dashboard on this website to activate your license.",
+    s4Desc2: "Once submitted, your license will be activated within minutes. Restart Vektor T13 and you're ready to go.",
+    s4Btn: "Go to Dashboard →",
+    help: "Need help? Contact <a href=\"https://t.me/dinotax\" target=\"_blank\">@dinotax</a> on Telegram.",
+    back: "← Back to Home"
+  },
+  vi: {
+    title: "Hướng Dẫn Cài Đặt",
+    sub: "Làm theo các bước sau để cài đặt và kích hoạt license Vektor T13.",
+    warningTitle: "Quan trọng:",
+    warningText: "Đây là chương trình bypass Microsoft nên sẽ bị nhận diện nhầm là virus. File có thể bị Windows Defender xóa. Bạn cần tạm thời tắt antivirus trước khi tiếp tục.",
+    s1Title: "Tắt Windows Defender",
+    s1Desc: "Tải <strong>Defender Control</strong> — công cụ nhẹ để tắt Windows Defender:",
+    s1Btn: "Tải Defender Control →",
+    s2Title: "Tải & Cài Đặt qua dino.exe",
+    s2Desc1: "Chính sách của Vektor T13 là không chia sẻ file cài đặt, do đó bạn phải cài qua máy chủ của chúng tôi:",
+    s2Desc2: "Sau khi tải, <strong>liên hệ Telegram</strong> để nhận key cài đặt:",
+    s2Desc3: "Chạy <code>dino.exe</code> và nhập key cài đặt được cấp. Phần mềm Vektor T13 chính hãng sẽ tự động được cài.",
+    s2Btn: "⬇ Tải dino.exe",
+    s3Title: "Mở Cài Đặt License",
+    s3Path: "Antidetect Personal → <span style=\"color:var(--accent);\">Tools</span> → <span style=\"color:var(--accent);\">Preferences</span> → <span style=\"color:var(--accent);\">License</span>",
+    s3Desc: "Bạn sẽ thấy <strong>Machine ID</strong> duy nhất của mình trên màn hình này. Giữ cửa sổ này mở.",
+    s4Title: "Kích Hoạt License",
+    s4Desc1: "Dán <strong>Machine ID</strong> của bạn vào Dashboard trên website này để kích hoạt license.",
+    s4Desc2: "Sau khi gửi, license của bạn sẽ được kích hoạt trong vài phút. Khởi động lại Vektor T13 là xong.",
+    s4Btn: "Vào Dashboard →",
+    help: "Cần hỗ trợ? Liên hệ <a href=\"https://t.me/dinotax\" target=\"_blank\">@dinotax</a> trên Telegram.",
+    back: "← Về Trang Chủ"
+  }
+};
+
+function switchLang(l) {
+  document.querySelectorAll('.lang-switch button').forEach(function(b, i){
+    b.classList.toggle('active', (i===0 && l==='en') || (i===1 && l==='vi'));
+  });
+  var c = content[l] || content.en;
+  document.getElementById('gTitle').textContent = c.title;
+  document.getElementById('gSub').textContent = c.sub;
+  document.querySelector('.warning-box').innerHTML = '<p>⚠️ <strong>'+c.warningTitle+'</strong> '+c.warningText+'</p>';
+  var cards = document.querySelectorAll('.step-card');
+  cards[0].querySelector('h2').textContent = c.s1Title;
+  cards[0].querySelector('.step-body').innerHTML = '<p>'+c.s1Desc+'</p><div class="code-block">https://www.sordum.org/downloads/?st-defender-control</div><a href="https://www.sordum.org/downloads/?st-defender-control" target="_blank" class="btn btn-outline">'+c.s1Btn+'</a>';
+  cards[1].querySelector('h2').textContent = c.s2Title;
+  cards[1].querySelector('.step-body').innerHTML = '<p>'+c.s2Desc1+'</p><div class="code-block">https://dl.dinommo.com/download/Dino_VektorT13_ClientBuild_For_dinotax.exe</div><p>'+c.s2Desc2+'</p><a href="https://t.me/dinotax" target="_blank" class="tg-pill">💬 @dinotax on Telegram</a><p style="margin-top:16px;">'+c.s2Desc3+'</p><a href="https://dl.dinommo.com/download/Dino_VektorT13_ClientBuild_For_dinotax.exe" class="btn btn-primary" style="margin-top:8px;">'+c.s2Btn+'</a>';
+  cards[2].querySelector('h2').textContent = c.s3Title;
+  cards[2].querySelector('.step-body').innerHTML = '<p style="font-size:1.1rem;font-weight:600;color:var(--text);">'+c.s3Path+'</p><p>'+c.s3Desc+'</p>';
+  cards[3].querySelector('h2').textContent = c.s4Title;
+  cards[3].querySelector('.step-body').innerHTML = '<p>'+c.s4Desc1+'</p><p>'+c.s4Desc2+'</p><a href="/dashboard" class="btn btn-primary">'+c.s4Btn+'</a>';
+  document.querySelector('.page > p:last-child').innerHTML = c.help;
+  document.querySelector('.back-link').textContent = c.back;
+}
+
+// Init: detect language
+(function(){
+  var saved = localStorage.getItem('da_lang');
+  var l = saved || (navigator.language||'en').split('-')[0];
+  if (l !== 'en' && l !== 'vi') l = 'en';
+  switchLang(l);
+})();
+</script>
+<script>
+// ===== THEME AUTO-DETECT =====
+function getThemeByTime(){var h=new Date().getHours();return(h>=6&&h<18)?"light":"dark";}
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);var b=document.getElementById("themeBtn");if(b)b.textContent=t==="dark"?"☀️":"🌙";localStorage.setItem("da_theme",t);}
+function toggleTheme(){var c=document.documentElement.getAttribute("data-theme")||"light";applyTheme(c==="dark"?"light":"dark");}
+(function(){var s=localStorage.getItem("da_theme");if(s){applyTheme(s);return;}applyTheme(getThemeByTime());setInterval(function(){if(!localStorage.getItem("da_theme"))applyTheme(getThemeByTime());},60000);})();
+</script>
+</body>
+</html>

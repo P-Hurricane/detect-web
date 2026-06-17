@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MMO Coaching — Dino Antidetect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f8fafc; --bg-card: #ffffff; --bg-card-hover: #f1f5f9; --accent: #20D0F0; --accent-hover: #40D8F8; --accent-glow: rgba(32,208,240,0.12); --text: #1e293b; --text-dim: #64748b; --text-muted: #94a3b8; --border: #e2e8f0; --radius: 16px; --radius-sm: 10px; --green: #16a34a; }
+[data-theme="dark"] { --bg: #08080F; --bg-card: #12121A; --bg-card-hover: #181825; --accent: #20D0F0; --accent-hover: #40D8F8; --accent-glow: rgba(32,208,240,0.15); --text: #E8E8ED; --text-dim: #8888A0; --text-muted: #555570; --border: #1E1E2E; --green: #22c55e; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+.container{max-width:960px;margin:0 auto;padding:0 24px}
+.header{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 92%,transparent)}
+[data-theme="dark"] .header{background:rgba(8,8,15,.88)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:960px;margin:0 auto;padding:0 24px}
+.logo-img{height:50px;width:auto}
+[data-theme="dark"] .logo-light{display:none}
+[data-theme="light"] .logo-dark{display:none}
+.theme-toggle{background:none;border:1px solid var(--border);color:var(--text);font-size:1.1rem;cursor:pointer;padding:6px 10px;border-radius:var(--radius-sm)}
+.page{padding:60px 0}
+.back-link{font-size:.85rem;color:var(--text-dim)}
+.back-link:hover{color:var(--text)}
+h1{font-size:2.5rem;font-weight:900;margin:16px 0 8px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.subtitle{font-size:1.15rem;color:var(--text-dim);margin-bottom:48px;max-width:600px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
+.plan-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:40px 32px;transition:all .25s;position:relative}
+.plan-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.plan-card.premium{border-color:var(--accent);box-shadow:0 0 40px var(--accent-glow)}
+.plan-badge{position:absolute;top:-14px;right:24px;background:var(--accent);color:#fff;padding:6px 18px;border-radius:20px;font-size:.75rem;font-weight:700;text-transform:uppercase}
+.plan-icon{font-size:2.5rem;margin-bottom:16px}
+.plan-card h2{font-size:1.5rem;font-weight:800;margin-bottom:8px}
+.plan-price{font-size:2.8rem;font-weight:900;color:var(--accent);margin-bottom:4px}
+.plan-price small{font-size:1rem;font-weight:500;color:var(--text-dim)}
+.plan-desc{color:var(--text-dim);font-size:.9rem;margin-bottom:24px}
+.plan-features{list-style:none;margin-bottom:28px}
+.plan-features li{padding:8px 0;font-size:.9rem;display:flex;align-items:flex-start;gap:10px;color:var(--text-dim)}
+.plan-features li::before{content:'✓';color:var(--accent);font-weight:800;flex-shrink:0}
+.btn{display:block;width:100%;padding:14px;border-radius:var(--radius-sm);font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;border:none;text-align:center;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px);text-decoration:none}
+.btn-outline{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.btn-outline:hover{background:var(--accent-glow);text-decoration:none}
+.guarantee{text-align:center;margin-top:40px;padding:20px;background:var(--accent-glow);border-radius:var(--radius);font-size:.9rem}
+.guarantee strong{color:var(--accent)}
+.footer{padding:40px 0;text-align:center;border-top:1px solid var(--border);color:var(--text-muted);font-size:.8rem;margin-top:60px}
+@media(max-width:768px){h1{font-size:1.8rem}.plans{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo"><img src="/assets/dino-logo.png" alt="Dino Antidetect" class="logo-img logo-light"><img src="/assets/dino-logo-dark.png" alt="Dino Antidetect" class="logo-img logo-dark"></a>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+</header>
+
+<div class="page container">
+  <a href="/" class="back-link">← Back to Home</a>
+  <h1>Không có tool phế.<br><span>Chỉ có người không biết dùng.</span></h1>
+  <p class="subtitle">Vektor T13 là công cụ mạnh nhất — nhưng cần biết cách dùng. Chọn gói coaching phù hợp với bạn.</p>
+
+  <div class="plans">
+    <!-- Option 1: Basic Support -->
+    <div class="plan-card">
+      <div class="plan-icon">🛠️</div>
+      <h2>Hỗ Trợ Cơ Bản</h2>
+      <div class="plan-price">$100<small> /7 ngày</small></div>
+      <p class="plan-desc">Dành cho người mới bắt đầu — cần hỗ trợ cài đặt và sử dụng cơ bản.</p>
+      <ul class="plan-features">
+        <li>Hỗ trợ cài đặt Vektor T13 + dino.exe</li>
+        <li>Hướng dẫn cấu hình proxy, preset cơ bản</li>
+        <li>Hỗ trợ Telegram 7 ngày (có video call nếu cần)</li>
+        <li>Khắc phục lỗi thường gặp</li>
+        <li>1 buổi coaching 30 phút qua Telegram</li>
+      </ul>
+      <a href="https://t.me/dinotax" target="_blank" class="btn btn-outline">💬 Đăng Ký Hỗ Trợ — $100</a>
+    </div>
+
+    <!-- Option 2: Premium Tut -->
+    <div class="plan-card premium">
+      <div class="plan-badge">🔥 BEST VALUE</div>
+      <div class="plan-icon">🚀</div>
+      <h2>Tut Trick Chuyên Sâu</h2>
+      <div class="plan-price">$2,000<small> /30 ngày</small></div>
+      <p class="plan-desc">Hướng dẫn toàn diện — từ cài đặt đến kiếm tiền thực tế với MMO.</p>
+      <ul class="plan-features">
+        <li><strong>Toàn bộ gói Hỗ Trợ Cơ Bản</strong></li>
+        <li>30 ngày coaching 1-on-1 qua Telegram/Zoom</li>
+        <li>Lộ trình kiếm tiền MMO chi tiết (từng bước)</li>
+        <li>Trick KYC, farming, multi-account thực chiến</li>
+        <li>Cấu hình nâng cao: VM + proxy chain + automation</li>
+        <li>Chia sẻ preset độc quyền (không public)</li>
+        <li>Hỗ trợ cả ngoài giờ — ưu tiên trả lời</li>
+        <li><strong>Cam kết: Kiếm được tiền sau 30 ngày</strong></li>
+      </ul>
+      <a href="https://t.me/dinotax" target="_blank" class="btn btn-primary">🔥 Đăng Ký Tut Trick — $2,000</a>
+    </div>
+  </div>
+
+  <div class="guarantee">
+    <strong>💡 Cam kết:</strong> Nếu sau 30 ngày bạn không kiếm được tiền — chúng tôi hoàn 50% học phí. Bạn chỉ cần làm theo đúng hướng dẫn.
+  </div>
+</div>
+
+<footer class="footer">
+  <p>Dino Nexus LLC — Contact <a href="https://t.me/dinotax" target="_blank">@dinotax</a> on Telegram for any questions.</p>
+</footer>
+
+<script>
+function getThemeByTime(){var h=new Date().getHours();return(h>=6&&h<18)?'light':'dark'}
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️':'🌙';localStorage.setItem('da_theme',t)}
+function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')||'light';applyTheme(c==='dark'?'light':'dark')}
+(function(){var s=localStorage.getItem('da_theme');if(s){applyTheme(s);return}applyTheme(getThemeByTime());setInterval(function(){if(!localStorage.getItem('da_theme'))applyTheme(getThemeByTime())},60000)})();
+</script>
+</body>
+</html>

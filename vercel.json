@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/signin", "destination": "/signin.html" },
+    { "source": "/signup", "destination": "/signup.html" },
+    { "source": "/guide", "destination": "/guide.html" },
+    { "source": "/presets", "destination": "/presets.html" },
+    { "source": "/coaching", "destination": "/coaching.html" }
+  ]
+}
